@@ -1,4 +1,6 @@
 from tkinter import *
+import math
+import random
 
 #create window widget
 window = Tk()
@@ -6,16 +8,58 @@ window.config(background='black')
 window.title('Typing Game')
 window.geometry('500x500')
 
+
+def timer(count):
+    #countが秒数で入ってくる。その秒数が60をいくつ持っているか確認している
+    game_time_min = math.floor(count / 60)
+    #60で割り切れないものが秒数になる。185s = 60 * 3 + 5　この5が5sということ。 
+    game_time_sec = count % 60
+
+    #もし1s~9sだったら、0をつけて00表記になるようにする。
+    if game_time_sec < 10:
+        game_time_sec = f'0{game_time_sec}'
+
+    label_timer.config(text=f'{game_time_min}:{game_time_sec}')
+
+    if count > 0:
+        window.after(10,timer,count-1)
+    else:
+        label_timer.config(text='Finish',bg='red')
+
+#timerを一番上に表示する 00:00形式で
+# min_time = 1
+# game_time = min_time * 60
+# label_timer = Label(window)
+# label_timer.pack()
+# timer(game_time)
+
+
 #display prompt text on window
 text_item = []
-typing_text = 'The quick brown fox jumps over the lazy dog while students practice typing faster every single day.'
+typing_texts = [
+    'hello',
+    'yes'
+
+]
+
 text = Text(window, font=('Arial', 20),width=40, height=10)
 text.pack()
 
-for item in typing_text:
-    text_item.append(item)
-text.insert('1.0',"".join(text_item))
-text.config(state='disabled')
+def display_question():
+    global typing_texts
+    global typing_text
+    #typing_textsから問題をランダムに選ぶ
+    typing_text = random.choice(typing_texts)
+    
+    for item in typing_text:
+        text_item.append(item)
+    text.insert('1.0',typing_text)
+    text.config(state='disabled')
+
+    #一度選んだ問題は消して、同じ問題が出ないようにする
+    typing_texts.remove(typing_text)
+
+display_question()
 
 #receve word from user input
 def user_input(event):
@@ -26,27 +70,49 @@ def user_input(event):
     # print(f'user_input functionで受け取った{event.char}です')
     confirm_input(event.char)
 
-user_entry = Entry()
-user_entry.pack()
-user_entry.bind('<KeyRelease>',user_input)
+# user_entry = Entry()
+# user_entry.pack_forget()
+# user_entry.bind('<KeyRelease>',user_input)
+window.bind('<Key>',user_input)
 
 
 #If user input and prompt match then text color change
-num = 0
+count_question_input = 0
+count_user_input = 0
 def confirm_input(user_word):
-    global num
-    if user_word == text_item[num]:
-        text.tag_add('green',f'1.{num}',f'1.{num+1}')
+    global count_question_input
+    global count_user_input
+
+    if count_question_input == 0:
+        count_question_input = len(typing_text)
+        print(count_question_input) 
+
+    elif count_question_input <= count_user_input:
+        print('hello')
+        count_user_input = 0
+        text_item.clear()
+        display_question()
+
+
+    if not user_word.isalpha() and user_word != ' ' and user_word != '.':
+        print('無効文字')
+        return
+    
+    if user_word == text_item[count_user_input]:
+        text.tag_remove('red',f'1.{count_user_input}',f'1.{count_user_input+1}')
+
+        text.tag_add('green',f'1.{count_user_input}',f'1.{count_user_input+1}')
         text.tag_config('green',foreground='green')
-        num += 1
+        count_user_input += 1
     else:
-        text.tag_add('red',f'1.{num}',f'1.{num+1}')
+        text.tag_add('red',f'1.{count_user_input}',f'1.{count_user_input+1}')
         text.tag_config('red',foreground='red')
 
 
-
-
-
+#スペースを押すと赤文字になる。アルファベット以外の文字は赤文字にならないようにしたい。 done
+#タイマーを表示させたい。1分間を制限時間として0:00になったら終了する. just little
+#お題の文字を最後まで入力したら次のお題を表示させたい 
+#間違えた数　制限時間にどれくらい打てたか　制限時間後に結果を表示させる
 
 
 
