@@ -72,16 +72,8 @@ display_question()
 
 #receve word from user input
 def user_input(event):
-    #下ののやり方だとentry内にある文字を全て受け取る。thという文字を認識するようになる
-    # user_string = user_entry.get()
-
-    #confirm word
-    # print(f'user_input functionで受け取った{event.char}です')
     confirm_input(event.char)
 
-# user_entry = Entry()
-# user_entry.pack_forget()
-# user_entry.bind('<KeyRelease>',user_input)
 window.bind('<Key>',user_input)
 
 def renew_display():
@@ -111,7 +103,6 @@ def renew_display():
 #If user input and prompt match then text color change
 count_question_input = 0
 count_user_input = 0
-# miss_input = 0
 total_miss_input = 0
 total_correct_input = 0
 
@@ -121,7 +112,6 @@ def confirm_input(user_word):
     global typing_text
     global total_correct_input
     global total_miss_input
-    # global miss_input
 
     if count_question_input == 0:
         count_question_input = len(typing_text)
@@ -142,14 +132,11 @@ def confirm_input(user_word):
     else:
         text.tag_add('red',f'1.{count_user_input}',f'1.{count_user_input+1}')
         text.tag_config('red',foreground='red')
-        # miss_input += 1 
         total_miss_input += 1
     
     #user_inputが問題の文字数を超えたら、user_inputをクリア、textを更新できるようにする、
     #このif文を count_user_input += 1する処理の前におくと、次呼び出された時にしか検知しないので後におく
     if count_question_input <= count_user_input:
-        # total_correct_input += count_user_input
-        # total_miss_input += miss_input
 
         print(total_correct_input)
         print(total_miss_input)
@@ -162,30 +149,5 @@ def result():
     text.insert('3.0',f'Total Miss Typing: {total_miss_input}')
     text.config(state='disabled')
     
-
-
-#スペースを押すと赤文字になる。アルファベット以外の文字は赤文字にならないようにしたい。 done
-#お題の文字を最後まで入力したら次のお題を表示させたい  done　
-
-#タイマーを表示させたい。1分間を制限時間として0:00になったら終了する. just little
-#リスト内のお題を全て終えた時、終了させて,間違えた数　制限時間にどれくらい打てたか　制限時間後に結果を表示させる。
-
-
-
-
-
-#labelでは特定の文字を変更できないということなので使わない
-# lable = Label(text=" ".join(text_item),wraplength=500,justify='left',fg='green')
-# lable.pack()
-
-
-# text_box = Text(window)
-# text_box.insert(END,typing_text)
-# text_box.pack()
-
-
-
-
-
 
 window.mainloop()
