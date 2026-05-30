@@ -26,11 +26,9 @@ def timer(count):
         window.after(1000,timer,count-1)
     else:
         label_timer.config(text='Finish',bg='red')
-        label_timer.destroy()
         text.config(state='normal')
         text.delete('1.0',END)
-        typing_text = ''
-        text_item.clear()
+        window.unbind('<Key>')
         result()
 
 # timerを一番上に表示する 00:00形式で
@@ -42,7 +40,6 @@ timer(game_time)
 
 
 #display prompt text on window
-text_item = []
 typing_texts = [
     'The quick brown fox jumps over the lazy dog while students practice typing faster every single day.',
     
@@ -52,15 +49,14 @@ typing_texts = [
 
 text = Text(window, font=('Arial', 20),width=40, height=10)
 text.pack()
+text.tag_config('green',foreground='green')
+text.tag_config('red',foreground='red')
 
 def display_question():
     global typing_texts
     global typing_text
     #typing_textsから問題をランダムに選ぶ
     typing_text = random.choice(typing_texts)
-    
-    for item in typing_text:
-        text_item.append(item)
 
     text.insert('1.0',typing_text)
     text.config(state='disabled')
@@ -77,7 +73,6 @@ def user_input(event):
 window.bind('<Key>',user_input)
 
 def renew_display():
-    global count_question_input
     global count_user_input
     global typing_text
 
@@ -88,7 +83,6 @@ def renew_display():
     text.config(state='normal')
     text.delete('1.0',END)
     typing_text = ''
-    text_item.clear()
 
     if not typing_texts:
         print('empty')
@@ -101,42 +95,37 @@ def renew_display():
 
 
 #If user input and prompt match then text color change
-count_question_input = 0
 count_user_input = 0
 total_miss_input = 0
 total_correct_input = 0
+game_finished = False
 
 def confirm_input(user_word):
-    global count_question_input
     global count_user_input
     global typing_text
     global total_correct_input
     global total_miss_input
 
-    if count_question_input == 0:
-        count_question_input = len(typing_text)
-        print(count_question_input) 
-
-
     if not user_word.isalpha() and user_word != ' ' and user_word != '.':
         print('無効文字')
         return
     
-    if user_word == text_item[count_user_input]:
+    if count_user_input >= len(typing_text):
+        return
+
+    if user_word == typing_text[count_user_input]:
         text.tag_remove('red',f'1.{count_user_input}',f'1.{count_user_input+1}')
 
         text.tag_add('green',f'1.{count_user_input}',f'1.{count_user_input+1}')
-        text.tag_config('green',foreground='green')
         count_user_input += 1
         total_correct_input += 1
     else:
         text.tag_add('red',f'1.{count_user_input}',f'1.{count_user_input+1}')
-        text.tag_config('red',foreground='red')
         total_miss_input += 1
     
     #user_inputが問題の文字数を超えたら、user_inputをクリア、textを更新できるようにする、
     #このif文を count_user_input += 1する処理の前におくと、次呼び出された時にしか検知しないので後におく
-    if count_question_input <= count_user_input:
+    if len(typing_text) <= count_user_input:
 
         print(total_correct_input)
         print(total_miss_input)
@@ -144,6 +133,12 @@ def confirm_input(user_word):
         renew_display()
 
 def result():
+    global game_finished
+    if game_finished:
+        return
+    game_finished = True
+
+    text.config(state='normal')
     text.insert('1.0','Result\n')
     text.insert('2.0',f'Total Correct Typing: {total_correct_input}\n')
     text.insert('3.0',f'Total Miss Typing: {total_miss_input}')
